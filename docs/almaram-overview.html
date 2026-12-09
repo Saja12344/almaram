@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Almaram Platform Overview</title>
+<meta name="claude:search" content="A technical overview of the Almaram career platform: what it does, how a resume becomes ranked job matches, and the technologies behind it. A large pipeline diagram leads, followed by sections on pages, APIs, data, payments, deployment and open issues. Reads like a product and architecture brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm product brief, confident, precise
+   IDEA: the platform's own pipeline, drawn as a route map from resume to destination
+   PICTURE: a large left-to-right route of stations (resume → parse → fetch → score → generate → digest)
+   COLOUR and TYPE: brand indigo #4b4596 bands, Almaram blue #1e40af accent, white ground; Plus Jakarta Sans + Inter
+   LAYOUT: title band with logo, route map full width, then sections with tables */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e0d1f);--ink:light-dark(#141327,#ecebf7);--mute:light-dark(#5b5a70,#a8a6c2);
+--band:light-dark(#4b4596,#1c1940);--bandink:#ffffff;--card:light-dark(#f5f4fb,#17162f);--line:light-dark(#e1dff0,#2c2a4d);
+--acc:light-dark(#1e40af,#8ea8ff);--warn:light-dark(#9a3412,#fdba74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);font-weight:600;margin-bottom:14px}
+h3{font-size:17px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--acc)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:var(--bandink)}
+.brand{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+.brand img{width:56px;height:56px;background:#fff;border-radius:14px;padding:6px}
+.brand span{font:600 20px "Plus Jakarta Sans",sans-serif}
+.lede{font-size:17px;opacity:.9;margin-top:16px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.nav a{flex:none;text-decoration:none;color:var(--mute);font-size:14px;padding:8px 12px;border-radius:999px;min-height:40px;display:flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{color:var(--ink);background:var(--card);outline:none}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.route{background:var(--card);border-bottom:1px solid var(--line)}
+.stations{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative}
+.stations::before{content:"";position:absolute;top:34px;left:8%;right:8%;height:6px;border-radius:3px;background:linear-gradient(90deg,#6760a6,#1e40af)}
+.st{position:relative;text-align:center;padding:0 8px}
+.dot{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;background:var(--bg);border:6px solid #6760a6;display:grid;place-items:center;position:relative;z-index:1;box-shadow:0 6px 18px rgba(30,64,175,.18)}
+.st:nth-child(n+4) .dot{border-color:#1e40af}
+.dot svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st b{display:block;font:600 16px "Plus Jakarta Sans",sans-serif}
+.st small{display:block;color:var(--mute);font-size:13px;line-height:1.45;margin-top:4px}
+.st code{font-size:12px;color:var(--acc)}
+@media(max-width:760px){.stations{grid-template-columns:minmax(0,1fr);gap:18px}.stations::before{top:0;bottom:0;left:36px;right:auto;width:6px;height:auto;background:linear-gradient(180deg,#6760a6,#1e40af)}
+.st{display:grid;grid-template-columns:74px minmax(0,1fr);gap:16px;text-align:start;align-items:center;padding:0}.dot{margin:0}}
+@media (prefers-reduced-motion:no-preference){.dot{animation:pop .5s ease both}.st:nth-child(2) .dot{animation-delay:.08s}.st:nth-child(3) .dot{animation-delay:.16s}.st:nth-child(4) .dot{animation-delay:.24s}.st:nth-child(5) .dot{animation-delay:.32s}.st:nth-child(6) .dot{animation-delay:.4s}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.box p{font-size:15px;color:var(--mute);margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td code,p code,li code{font-size:13px;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:5px;white-space:nowrap}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:14px}
+.plan{border:1px solid var(--line);border-radius:16px;padding:20px}
+.plan.pro{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.plan ul{margin:8px 0 0;padding-left:18px}
+.issue{border-left:4px solid var(--warn);background:var(--card);padding:14px 18px;border-radius:0 12px 12px 0;margin-top:12px}
+.issue b{color:var(--warn)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+  <div class="brand"><img src="data:image/png;base64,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" alt="Almaram logo"><span>Almaram · المرام</span></div>
+  <h1>Upload a resume, get ranked real jobs and a tailored application for each</h1>
+  <p class="lede">Almaram is a bilingual (Arabic / English) career platform focused on Saudi Arabia and remote roles. It reads a PDF resume, pulls live listings from public job boards, scores each one against the candidate's skills, and writes a tailored resume and cover letter with OpenAI. Pro subscribers also get a daily email digest of new matches.</p>
+</div></header>
+
+<nav class="nav" aria-label="Sections">
+  <a href="#how">How it works</a><a href="#journey">User journey</a><a href="#stack">Tech stack</a><a href="#api">API</a><a href="#data">Data &amp; auth</a><a href="#plans">Plans &amp; payments</a><a href="#deploy">Deployment</a><a href="#issues">Open issues</a>
+</nav>
+
+<section class="band route" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p style="color:var(--mute)">One request path, from the file a user uploads to the email they receive each morning.</p>
+  <ol class="stations" style="margin-top:28px">
+    <li class="st"><div class="dot"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9 14l3-3 3 3"/></svg></div><div><b>Upload</b><small>User drops a PDF resume on <code>/upload</code></small></div></li>
+    <li class="st"><div class="dot"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="m20.5 18.5 2 2"/></svg></div><div><b>Parse</b><small>unpdf extracts text; OpenAI returns skills, titles, seniority</small></div></li>
+    <li class="st"><div class="dot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><div><b>Fetch</b><small>Adzuna, Greenhouse, Lever, Ashby listings in parallel</small></div></li>
+    <li class="st"><div class="dot"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div><b>Score</b><small>Filter, dedupe, then a 0–100 match score; keep ≥ 55</small></div></li>
+    <li class="st"><div class="dot"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div><b>Generate</b><small>Tailored resume, cover letter, PDF via pdfkit</small></div></li>
+    <li class="st"><div class="dot"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><div><b>Digest</b><small>Daily cron emails Pro users new matches (SMTP)</small></div></li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Matching, in plain terms</h2>
+  <div class="grid">
+    <div class="box"><h3>Where jobs come from</h3><p>Adzuna's API for Saudi listings (8 queries such as "software engineer" and "AI engineer"), plus the public boards of Careem and Tamara in Saudi Arabia, and global boards such as Stripe, GitLab, Cloudflare, Vercel, Canva, OpenAI and Ramp.</p></div>
+    <div class="box"><h3>How a job is scored</h3><p>Code, not AI: points for a title in the candidate's family, for each skill that appears in both resume and listing, and for a Saudi city or remote location. Missing skills are listed so the user sees the gap.</p></div>
+    <div class="box"><h3>What AI does</h3><p>OpenAI (default model <code>gpt-4.1-mini</code>) reads the resume into structured data and writes the tailored resume and cover letter. Scoring stays deterministic and free.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="journey" style="background:var(--card)"><div class="wrap">
+  <h2>User journey</h2>
+  <table class="stack">
+    <thead><tr><th>Step</th><th>Page</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>1. Welcome</td><td><code>/</code></td><td>Upload a resume, or explore a sample journey with demo data. Returning users see "View my jobs".</td></tr>
+      <tr><td>2. Account</td><td><code>/login</code></td><td>Sign in, or create an account with password confirmation (Firebase Auth).</td></tr>
+      <tr><td>3. Resume</td><td><code>/upload</code></td><td>PDF is parsed on the server; the profile is filled automatically.</td></tr>
+      <tr><td>4. Review</td><td><code>/onboarding/analysis</code></td><td>User checks the extracted skills, titles and experience.</td></tr>
+      <tr><td>5. Location</td><td><code>/onboarding/location</code></td><td>Preferred Saudi cities and remote preference.</td></tr>
+      <tr><td>6. Search</td><td><code>/onboarding/search</code></td><td>Live job search runs; results are ranked by match score.</td></tr>
+      <tr><td>7. Jobs</td><td><code>/jobs</code>, <code>/jobs/[id]</code></td><td>Matched jobs with score, matched and missing skills.</td></tr>
+      <tr><td>8. Apply</td><td><code>/jobs/[id]/resume</code>, <code>/apply</code></td><td>Tailored resume and cover letter, downloadable as PDF.</td></tr>
+      <tr><td>9. Upgrade</td><td><code>/pricing</code></td><td>Pay for Pro with Tap; callback verifies the payment.</td></tr>
+      <tr><td>10. Profile</td><td><code>/profile</code></td><td>Edit details, digest time, change password.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="stack"><div class="wrap">
+  <h2>Technology stack</h2>
+  <table class="stack">
+    <thead><tr><th>Layer</th><th>Technology</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>Framework</td><td>Next.js 16.2 (App Router, Turbopack)</td><td>Pages, server API routes, build</td></tr>
+      <tr><td>UI</td><td>React 19.2, TypeScript 5</td><td>Components and type safety</td></tr>
+      <tr><td>Styling</td><td>Tailwind CSS v4, shadcn/ui, Base UI</td><td>Design system, buttons, dialogs, forms</td></tr>
+      <tr><td>Motion &amp; theme</td><td>Framer Motion, next-themes</td><td>Animations, light and dark mode</td></tr>
+      <tr><td>Fonts</td><td>Plus Jakarta Sans, Tajawal (Arabic)</td><td>Latin and Arabic type</td></tr>
+      <tr><td>Language</td><td>Custom i18n (<code>src/lib/i18n</code>)</td><td>Arabic (RTL) and English switch</td></tr>
+      <tr><td>Auth &amp; database</td><td>Firebase Auth, Cloud Firestore, firebase-admin</td><td>Accounts, user profiles, server jobs</td></tr>
+      <tr><td>AI</td><td>OpenAI Chat Completions</td><td>Resume parsing, tailored documents</td></tr>
+      <tr><td>PDF</td><td>unpdf (read), pdfkit (write)</td><td>Resume text extraction, PDF output</td></tr>
+      <tr><td>Jobs data</td><td>Adzuna, Greenhouse, Lever, Ashby APIs</td><td>Live listings</td></tr>
+      <tr><td>Email</td><td>Nodemailer over SMTP</td><td>Daily digest</td></tr>
+      <tr><td>Payments</td><td>Tap Payments (active), Moyasar, Stripe</td><td>Pro subscription</td></tr>
+      <tr><td>Automation</td><td>n8n workflows (optional)</td><td>Scheduled pipeline, Google Sheets, PDF via Gotenberg</td></tr>
+      <tr><td>Hosting</td><td>Vercel + Vercel Cron</td><td>Deploys and the 08:00 UTC digest job</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="api" style="background:var(--card)"><div class="wrap">
+  <h2>Server API</h2>
+  <p style="color:var(--mute)">All under <code>src/app/api</code>, run as Node.js serverless functions on Vercel.</p>
+  <table class="stack">
+    <thead><tr><th>Route</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>/api/resume/parse</code></td><td>PDF in, structured resume analysis out</td></tr>
+      <tr><td><code>/api/jobs/search</code></td><td>Fetch, filter and score live jobs for a profile</td></tr>
+      <tr><td><code>/api/jobs/generate</code></td><td>Tailored resume and cover letter for one job</td></tr>
+      <tr><td><code>/api/pipeline/run</code></td><td>Full pipeline in one call</td></tr>
+      <tr><td><code>/api/applications/*</code></td><td>Application history, generated files, n8n ingest</td></tr>
+      <tr><td><code>/api/profile</code>, <code>/api/user/profile</code></td><td>Read and write the profile</td></tr>
+      <tr><td><code>/api/billing/tap/*</code></td><td>Tap checkout, verify, webhook</td></tr>
+      <tr><td><code>/api/billing/moyasar/verify</code>, <code>/api/billing/checkout</code></td><td>Moyasar and Stripe alternatives</td></tr>
+      <tr><td><code>/api/cron/digest</code></td><td>Daily Pro digest, protected by <code>CRON_SECRET</code></td></tr>
+      <tr><td><code>/api/config</code></td><td>Reports which integrations have keys</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="data"><div class="wrap">
+  <h2>Data and authentication</h2>
+  <div class="grid">
+    <div class="box"><h3>Firebase project</h3><p><code>almaram-2b443</code>. Email/Password sign-in is enabled. The web config is built into <code>src/lib/firebase/client.ts</code> and can be overridden by <code>NEXT_PUBLIC_FIREBASE_*</code> variables.</p></div>
+    <div class="box"><h3>Firestore</h3><p>One collection, <code>users/{uid}</code>: email, plan (free or pro), usage counters, profile and digest settings. <code>firestore.rules</code> lets each user read and write only their own document.</p></div>
+    <div class="box"><h3>In the browser</h3><p>The onboarding profile is also kept in localStorage (<code>careerai-state</code>), so the flow works before sign-in and syncs to Firestore after.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="plans" style="background:var(--card)"><div class="wrap">
+  <h2>Plans and payments</h2>
+  <div class="plans">
+    <div class="plan"><h3>Free</h3><ul><li>5 live job matches from your resume</li><li>1 tailored resume</li><li>1 cover letter</li><li>Resume analysis from PDF</li></ul></div>
+    <div class="plan pro"><h3>Pro</h3><ul><li>Up to 40 live job matches</li><li>Daily email digest at a chosen time</li><li>Unlimited tailored resumes and cover letters</li><li>Priority matching</li></ul></div>
+  </div>
+  <p style="margin-top:16px;color:var(--mute)">Checkout runs through Tap Payments (<code>/pricing/pay</code> → Tap → <code>/pricing/callback</code>). Moyasar and Stripe integrations exist in the code as alternatives.</p>
+</div></section>
+
+<section class="band" id="deploy"><div class="wrap">
+  <h2>Deployment and configuration</h2>
+  <p>Hosted on Vercel at <a href="https://maram-sa.vercel.app">maram-sa.vercel.app</a>. Production deploys from the <code>cursor/almaram-rebrand</code> branch; other branches get preview deploys. <code>vercel.json</code> schedules <code>/api/cron/digest</code> daily at 08:00 UTC.</p>
+  <p>Secrets are set as Vercel environment variables, never in code:</p>
+  <table class="stack">
+    <thead><tr><th>Group</th><th>Variables</th><th>Without it</th></tr></thead>
+    <tbody>
+      <tr><td>OpenAI</td><td><code>OPENAI_API_KEY</code>, <code>OPENAI_MODEL</code></td><td>No resume parsing or tailored documents</td></tr>
+      <tr><td>Adzuna</td><td><code>ADZUNA_APP_ID</code>, <code>ADZUNA_APP_KEY</code></td><td>Only public boards are searched</td></tr>
+      <tr><td>Firebase Admin</td><td><code>FIREBASE_ADMIN_*</code></td><td>No digest cron or server-side profile access</td></tr>
+      <tr><td>SMTP</td><td><code>SMTP_HOST</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>…</td><td>No digest emails</td></tr>
+      <tr><td>Tap</td><td><code>TAP_SECRET_KEY</code>, <code>TAP_MERCHANT_ID</code>, <code>TAP_PRO_AMOUNT</code></td><td>No upgrades</td></tr>
+      <tr><td>Cron</td><td><code>CRON_SECRET</code>, <code>NEXT_PUBLIC_APP_URL</code></td><td>Digest endpoint is unprotected</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:14px">Run locally with <code>npm install</code> then <code>npm run dev</code> on port 3000.</p>
+</div></section>
+
+<section class="band" id="issues" style="background:var(--card)"><div class="wrap">
+  <h2>Open issues</h2>
+  <div class="issue"><b>Firestore rules not yet active.</b> A test sign-up on 9 December 2026 created the account, but saving the profile was refused. Publish <code>firestore.rules</code> in the Firebase console.</div>
+  <div class="issue"><b>Pro upgrade is written from the browser.</b> The payment callback page sets the plan on the user document from the client, so a technical user could make themselves Pro. Move the plan change to the server after Tap verification.</div>
+  <div class="issue"><b>Digest timing.</b> The cron runs once a day at 08:00 UTC but only sends to users whose chosen digest time matches that exact minute, so other chosen times never fire.</div>
+</div></section>
+
+<footer class="band"><div class="wrap">Almaram platform overview · prepared from the repository at commit b435177, 9 December 2026.</div></footer>
+
+</body>
+</html>
