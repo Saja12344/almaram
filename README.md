@@ -76,7 +76,7 @@ The app builds and runs with no environment variables: pages load, and features 
 
 Put these in `.env.local` (git-ignored). Each group is optional; set only what you use.
 
-**Firebase (client)**: `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`
+**Firebase (client)**: defaults to the `almaram-2b443` project (see `src/lib/firebase/client.ts`); override with `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`
 
 **Firebase (admin)**: `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL`, `FIREBASE_ADMIN_PRIVATE_KEY`
 
@@ -94,6 +94,14 @@ Put these in `.env.local` (git-ignored). Each group is optional; set only what y
 **App / cron**: `NEXT_PUBLIC_APP_URL`, `CRON_SECRET`
 
 **n8n**: `N8N_API_URL`, `N8N_API_KEY`, `N8N_APPLICATIONS_TABLE_ID`, `N8N_APPLICATIONS_WEBHOOK_URL`, `N8N_WEBHOOK_LOGIN`, `JOBPILOT_APP_URL`, `JOBPILOT_INGEST_SECRET`
+
+## Firebase Setup
+
+In the [Firebase console](https://console.firebase.google.com/) for `almaram-2b443`:
+
+1. **Authentication → Sign-in method** → enable **Email/Password**.
+2. **Firestore Database** → create the database, then paste `firestore.rules` into the **Rules** tab and publish.
+3. **Authentication → Settings → Authorized domains** → add your Vercel domain.
 
 ## n8n Integration
 

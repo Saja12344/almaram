@@ -16,6 +16,8 @@ function firebaseErrorMessage(code: string, fallback: string): string {
     "auth/user-not-found": "ما في حساب بهذا الإيميل",
     "auth/wrong-password": "كلمة المرور غير صحيحة",
     "auth/invalid-credential": "الإيميل أو كلمة المرور غير صحيحة",
+    "auth/configuration-not-found": "تسجيل الدخول بالإيميل غير مفعّل في Firebase — فعّله من Authentication",
+    "auth/operation-not-allowed": "تسجيل الدخول بالإيميل غير مفعّل في Firebase — فعّله من Authentication",
     "permission-denied": "Firestore Rules — تأكد من نشر القواعد في Firebase",
   };
   return map[code] || fallback;
