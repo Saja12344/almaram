@@ -20,6 +20,28 @@ export const en = {
     viewJobs: "View my jobs",
     newResume: "Upload a new resume",
   },
+  home: {
+    greeting: "Welcome back",
+    subtitle: "Review and update the details we use to find your jobs.",
+    editsLeft: "edits left of",
+    noEditsLeft: "You have used both edits. Your details are now locked.",
+    editNote: "Each save or new resume uses one edit.",
+    personal: "Personal details",
+    name: "Full name",
+    years: "Years of experience",
+    titles: "Job titles",
+    addTitle: "Add a title and press Enter",
+    skills: "Skills",
+    addSkill: "Add a skill and press Enter",
+    location: "Location and work type",
+    resume: "Resume",
+    resumeHint: "Upload a new PDF to re-analyze your experience.",
+    uploadNew: "Upload new resume",
+    save: "Save changes",
+    saved: "Saved. Updating your job matches…",
+    noChanges: "Nothing changed yet.",
+    refreshing: "Refreshing jobs…",
+  },
   upload: {
     title: "Your resume",
     subtitle: "Share your PDF — we'll understand your experience with care.",
@@ -241,6 +263,28 @@ export type TranslationKeys = {
     trust: string;
     viewJobs: string;
     newResume: string;
+  };
+  home: {
+    greeting: string;
+    subtitle: string;
+    editsLeft: string;
+    noEditsLeft: string;
+    editNote: string;
+    personal: string;
+    name: string;
+    years: string;
+    titles: string;
+    addTitle: string;
+    skills: string;
+    addSkill: string;
+    location: string;
+    resume: string;
+    resumeHint: string;
+    uploadNew: string;
+    save: string;
+    saved: string;
+    noChanges: string;
+    refreshing: string;
   };
   upload: {
     title: string;

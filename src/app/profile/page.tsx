@@ -15,7 +15,7 @@ import {
 import { useAuth } from "@/contexts/auth-context";
 import { useCareer } from "@/contexts/career-context";
 import { CITY_OPTIONS, COUNTRY_OPTIONS } from "@/lib/mock/career-data";
-import type { EmploymentType } from "@/types/career";
+import { MAX_PROFILE_EDITS, type EmploymentType } from "@/types/career";
 
 function ToggleChip({
   active,
@@ -54,7 +54,9 @@ export default function ProfilePage() {
     saveProfile,
     saving,
     searchJobs,
+    editsLeft,
   } = useCareer();
+  const locked = editsLeft <= 0;
 
   const analysis = profile.analysis;
   const [titles, setTitles] = useState(profile.jobTitles);
@@ -82,10 +84,22 @@ export default function ProfilePage() {
       time: digestTime,
       timezone: profile.digest?.timezone || "Asia/Riyadh",
     };
+    const prefsChanged =
+      JSON.stringify(titles) !== JSON.stringify(profile.jobTitles) ||
+      JSON.stringify(location) !== JSON.stringify(profile.location);
+    if (prefsChanged && locked) {
+      toast.error(t.home.noEditsLeft);
+      return;
+    }
     setJobTitles(titles);
     setLocation(location);
     setDigest(digest);
-    await saveProfile({ jobTitles: titles, location, digest });
+    await saveProfile({
+      jobTitles: titles,
+      location,
+      digest,
+      ...(prefsChanged ? { profileEditsUsed: (profile.profileEditsUsed ?? 0) + 1 } : {}),
+    });
     toast.success(t.profile.saved);
   }
 
@@ -177,10 +191,17 @@ export default function ProfilePage() {
               <h3 className="text-lg font-semibold">{t.profile.masterResume}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{t.profile.replaceResumeHint}</p>
             </div>
-            <PrimaryButton href="/upload?replace=1" className="shrink-0">
-              <Upload className="me-2 size-[18px]" strokeWidth={2} />
-              {t.profile.uploadNewResume}
-            </PrimaryButton>
+            {locked ? (
+              <PrimaryButton disabled className="shrink-0">
+                <Upload className="me-2 size-[18px]" strokeWidth={2} />
+                {t.profile.uploadNewResume}
+              </PrimaryButton>
+            ) : (
+              <PrimaryButton href="/upload?replace=1" className="shrink-0">
+                <Upload className="me-2 size-[18px]" strokeWidth={2} />
+                {t.profile.uploadNewResume}
+              </PrimaryButton>
+            )}
           </div>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
             {analysis?.rawText || "—"}
@@ -199,6 +220,9 @@ export default function ProfilePage() {
         {/* Preferences */}
         <PremiumCard className="space-y-6">
           <h3 className="text-lg font-semibold">{t.profile.preferences}</h3>
+          <p className="text-sm text-muted-foreground">
+            {editsLeft} {t.home.editsLeft} {MAX_PROFILE_EDITS} · {locked ? t.home.noEditsLeft : t.home.editNote}
+          </p>
 
           <div>
             <p className="mb-3 font-medium">{t.profile.jobTitles}</p>

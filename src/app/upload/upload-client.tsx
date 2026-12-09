@@ -12,12 +12,16 @@ export default function UploadClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const replace = searchParams.get("replace") === "1";
-  const { t, setAnalysis, setJobTitles, saveProfile } = useCareer();
+  const { t, profile, editsLeft, setAnalysis, setJobTitles, saveProfile } = useCareer();
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleFile = useCallback(
     async (file: File) => {
+      if (replace && editsLeft <= 0) {
+        toast.error(t.home.noEditsLeft);
+        return;
+      }
       if (file.type !== "application/pdf") {
         toast.error(t.upload.pdfOnly);
         return;
@@ -42,8 +46,9 @@ export default function UploadClient() {
             jobTitles: analysis.suggestedJobTitles?.length
               ? analysis.suggestedJobTitles
               : undefined,
+            profileEditsUsed: (profile.profileEditsUsed ?? 0) + 1,
           });
-          router.push("/profile");
+          router.push("/onboarding/search");
         } else {
           await saveProfile({
             analysis,
@@ -58,7 +63,7 @@ export default function UploadClient() {
         setLoading(false);
       }
     },
-    [router, replace, setAnalysis, setJobTitles, saveProfile, t]
+    [router, replace, editsLeft, profile.profileEditsUsed, setAnalysis, setJobTitles, saveProfile, t]
   );
 
   if (loading) {

@@ -85,7 +85,11 @@ export interface UserCareerProfile {
   cachedJobs?: JobListing[];
   lastJobFetchAt?: string;
   digest?: DigestPreferences;
+  /** How many of the allowed profile edits the user has used. */
+  profileEditsUsed?: number;
 }
+
+export const MAX_PROFILE_EDITS = 2;
 
 export const DEFAULT_LOCATION: LocationPreferences = {
   countries: ["Saudi Arabia"],

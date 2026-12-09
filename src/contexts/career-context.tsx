@@ -24,7 +24,7 @@ import type {
   ResumeAnalysis,
   UserCareerProfile,
 } from "@/types/career";
-import { DEFAULT_LOCATION } from "@/types/career";
+import { DEFAULT_LOCATION, MAX_PROFILE_EDITS } from "@/types/career";
 
 const STORAGE_KEY = "careerai-state";
 
@@ -58,6 +58,8 @@ interface CareerContextValue {
   setSalaryExpectation: (value: string) => void;
   setDigest: (digest: UserCareerProfile["digest"]) => void;
   completeOnboarding: () => void;
+  /** Profile edits remaining out of MAX_PROFILE_EDITS. */
+  editsLeft: number;
   loadDemo: () => void;
   markResumeUsed: () => void;
   markCoverUsed: () => void;
@@ -161,6 +163,8 @@ export function CareerProvider({ children }: { children: ReactNode }) {
     }
   }, [user, profile]);
 
+  const editsLeft = Math.max(0, MAX_PROFILE_EDITS - (profile.profileEditsUsed ?? 0));
+
   const t = translations[locale];
   const dir = getDir(locale);
 
@@ -246,6 +250,7 @@ export function CareerProvider({ children }: { children: ReactNode }) {
     setDigest: (digest) => updateProfile({ digest }),
     completeOnboarding,
     loadDemo,
+    editsLeft,
     markResumeUsed: () => updateProfile({ freeResumeUsed: true }),
     markCoverUsed: () => updateProfile({ freeCoverUsed: true }),
     canGenerateResume,
