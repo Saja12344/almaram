@@ -17,6 +17,8 @@ export const en = {
     uploadHint: "PDF only",
     demo: "Explore a sample journey",
     trust: "Built for professionals who know where they want to go",
+    viewJobs: "View my jobs",
+    newResume: "Upload a new resume",
   },
   upload: {
     title: "Your resume",
@@ -166,6 +168,10 @@ export const en = {
     password: "Password",
     signIn: "Sign in",
     signUp: "Create account",
+    signUpTitle: "Create your Almaram account",
+    signUpSubtitle: "Sign up to save your profile and track your applications.",
+    confirmPassword: "Confirm password",
+    passwordMismatch: "Passwords do not match",
     signOut: "Sign out",
     haveAccount: "Already have an account?",
     noAccount: "Don't have an account?",
@@ -233,6 +239,8 @@ export type TranslationKeys = {
     uploadHint: string;
     demo: string;
     trust: string;
+    viewJobs: string;
+    newResume: string;
   };
   upload: {
     title: string;
@@ -382,6 +390,10 @@ export type TranslationKeys = {
     password: string;
     signIn: string;
     signUp: string;
+    signUpTitle: string;
+    signUpSubtitle: string;
+    confirmPassword: string;
+    passwordMismatch: string;
     signOut: string;
     haveAccount: string;
     noAccount: string;

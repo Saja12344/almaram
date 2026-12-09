@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { FileUp, Compass } from "lucide-react";
+import { FileUp, Compass, Briefcase } from "lucide-react";
 import { AlmaramMark } from "@/components/brand/almaram-logo";
 import { CareerShell, PrimaryButton, SecondaryButton } from "@/components/career/shell";
 import { FadeIn } from "@/components/career/motion";
@@ -13,14 +12,10 @@ export default function WelcomePage() {
   const router = useRouter();
   const { t, profile, loadDemo } = useCareer();
 
-  useEffect(() => {
-    if (profile.onboardingComplete) router.replace("/jobs");
-  }, [profile.onboardingComplete, router]);
-
-  if (profile.onboardingComplete) return null;
+  const returning = profile.onboardingComplete;
 
   return (
-    <CareerShell minimal>
+    <CareerShell minimal={!returning}>
       <div className="grid min-h-[68vh] items-center gap-16 lg:grid-cols-2">
         <FadeIn>
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-muted-foreground">
@@ -34,20 +29,37 @@ export default function WelcomePage() {
             {t.welcome.subtitle}
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <PrimaryButton href="/upload">
-              <FileUp className="me-2 size-[18px]" strokeWidth={2} />
-              {t.welcome.upload}
-            </PrimaryButton>
-            <SecondaryButton
-              onClick={() => {
-                loadDemo();
-                router.push("/onboarding/analysis");
-              }}
-            >
-              {t.welcome.demo}
-            </SecondaryButton>
+            {returning ? (
+              <>
+                <PrimaryButton href="/jobs">
+                  <Briefcase className="me-2 size-[18px]" strokeWidth={2} />
+                  {t.welcome.viewJobs}
+                </PrimaryButton>
+                <SecondaryButton href="/upload">
+                  <FileUp className="me-2 size-[18px]" strokeWidth={2} />
+                  {t.welcome.newResume}
+                </SecondaryButton>
+              </>
+            ) : (
+              <>
+                <PrimaryButton href="/upload">
+                  <FileUp className="me-2 size-[18px]" strokeWidth={2} />
+                  {t.welcome.upload}
+                </PrimaryButton>
+                <SecondaryButton
+                  onClick={() => {
+                    loadDemo();
+                    router.push("/onboarding/analysis");
+                  }}
+                >
+                  {t.welcome.demo}
+                </SecondaryButton>
+              </>
+            )}
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">{t.welcome.uploadHint}</p>
+          {returning ? null : (
+            <p className="mt-4 text-sm text-muted-foreground">{t.welcome.uploadHint}</p>
+          )}
         </FadeIn>
 
         <FadeIn delay={0.08}>

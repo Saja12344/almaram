@@ -22,10 +22,6 @@ export const metadata: Metadata = {
   title: "Almaram — المرام | Your career destination",
   description:
     "A premium AI career platform that understands your path and guides you toward the roles you aspire to reach.",
-  icons: {
-    icon: "/brand/logo.png",
-    apple: "/brand/logo.png",
-  },
 };
 
 export default function RootLayout({
